@@ -1,0 +1,49 @@
+# Fine-Tuning Local LLM — CAK4KBB3 2026-1 (Proyek 2)
+
+Fine-tuning **Qwen3-1.7B** with **QLoRA** using [Unsloth](https://github.com/unslothai/unsloth),
+then deploying locally (GGUF + `llama.cpp`).
+
+> Full requirements and grading rubric: see `[CAK4KBB3 2026-1] Panduan Proyek 2 - Local LLM.md`.
+
+## Specs
+
+| Item | Value |
+|---|---|
+| Base model | `unsloth/Qwen3-1.7B-unsloth-bnb-4bit` |
+| Method | QLoRA (4-bit NF4) + LoRA adapter (r=16, alpha=32) |
+| Chat template | `qwen3-instruct` (no `<think>` block) |
+| VRAM | ~3–4 GB (target: 6 GB GPU) |
+| Serving | `llama-server` / `llama-cli` with a GGUF `q4_k_m` |
+
+## Repo layout
+
+```
+.
+├── AGENTS.md                        # agent working guide
+├── pyproject.toml / uv.lock         # dependencies (uv, Python 3.13)
+├── data/
+│   ├── sample_dataset.jsonl         # PLACEHOLDER — replace with custom-domain data
+│   └── README.md                    # dataset schema
+├── notebooks/
+│   └── finetune_qwen3_1.7b.ipynb    # main notebook: train → evaluate → GGUF
+├── src/finetunelocalllm/            # (from `uv init`, not used yet)
+└── outputs/                         # training artifacts (gitignored)
+```
+
+## Quickstart
+
+```bash
+uv sync               # create .venv (Python 3.13) + install dependencies
+uv run jupyter lab    # open notebooks/finetune_qwen3_1.7b.ipynb
+```
+
+The base model is downloaded to the Hugging Face cache automatically when the notebook runs.
+
+## Status
+
+- [x] Environment: uv + Python 3.13, unsloth 2026.12.9, torch 2.14.1+cu130, trl 1.19.0
+- [x] QLoRA notebook + before/after evaluation + GGUF export
+- [ ] Custom-domain dataset ← **not chosen yet**
+- [ ] Training run + loss curve
+- [ ] Demo UI (Streamlit/Gradio)
+- [ ] Tutorial document + screenshots
