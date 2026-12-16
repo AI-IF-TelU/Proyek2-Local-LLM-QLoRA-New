@@ -5,8 +5,8 @@ Copilot, etc.) in their own folder:
 
 | Folder | Member | Role |
 |---|---|---|
-| [`moreno/`](moreno/) | Moreno Cello Rhythm | ML / Fine-Tuning Engineer (lead) |
-| [`davu/`](davu/) | Adhyatma Chrysostomos Davu | Data Engineer & Prep Specialist |
+| [`moreno/`](moreno/) | Moreno Cello Rhythm | Project Lead & Setup |
+| [`davu/`](davu/) | Adhyatma Chrysostomos Davu | Data Engineer & ML / Fine-Tuning Engineer |
 | [`dafa/`](dafa/) | Maliki Kadafa Tsaqif | Deployment & Integration Specialist |
 | [`ali/`](ali/) | Mohamed Ali Ibrahim | Technical Writer & QA Engineer |
 
