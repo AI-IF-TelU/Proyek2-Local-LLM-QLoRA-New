@@ -24,11 +24,21 @@ then deploying locally (GGUF + `llama.cpp`).
 ├── data/
 │   ├── sample_dataset.jsonl         # PLACEHOLDER — replace with custom-domain data
 │   └── README.md                    # dataset schema
+├── docs/
+│   ├── SETUP_LINUX.md               # setup + workflow for Linux teammates
+│   └── SETUP_WINDOWS.md             # setup + workflow for Windows teammates
 ├── notebooks/
 │   └── finetune_qwen3_1.7b.ipynb    # main notebook: train → evaluate → GGUF
 ├── src/finetunelocalllm/            # (from `uv init`, not used yet)
 └── outputs/                         # training artifacts (gitignored)
 ```
+
+## Setup guides
+
+Pick the one that matches your machine — both end with how to continue the project:
+
+- **Linux** → [`docs/SETUP_LINUX.md`](docs/SETUP_LINUX.md)
+- **Windows** → [`docs/SETUP_WINDOWS.md`](docs/SETUP_WINDOWS.md)
 
 ## Quickstart
 
