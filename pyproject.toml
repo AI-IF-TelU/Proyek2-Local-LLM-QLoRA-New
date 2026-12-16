@@ -1,13 +1,18 @@
 [project]
 name = "finetunelocalllm"
 version = "0.1.0"
-description = "Add your description here"
+description = "QLoRA fine-tuning Qwen3-1.7B dengan Unsloth untuk proyek CAK4KBB3 2026-1"
 readme = "README.md"
 authors = [
     { name = "morenoclr", email = "github@morenoclr.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "datasets>=4.8.5",
+    "jupyterlab>=4.7.0",
+    "matplotlib>=3.11.2",
+    "unsloth>=2026.12.9",
+]
 
 [project.scripts]
 finetunelocalllm = "finetunelocalllm:main"
