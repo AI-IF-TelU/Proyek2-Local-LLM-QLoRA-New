@@ -1,0 +1,136 @@
+{
+  "rows": {
+    "train": 2099,
+    "test": 364
+  },
+  "by_source": {
+    "train": {
+      "manual": 96,
+      "stif": 2003
+    },
+    "test": {
+      "stif": 354,
+      "manual": 10
+    }
+  },
+  "words_informal": {
+    "min": 3,
+    "median": 12,
+    "mean": 12.6,
+    "max": 35
+  },
+  "words_formal": {
+    "min": 3,
+    "median": 11,
+    "mean": 12.3,
+    "max": 34
+  },
+  "train_unchanged_rows": 59,
+  "train_changed_word_ratio": 0.374,
+  "vocab_size": {
+    "informal": 4712,
+    "formal": 3704
+  },
+  "top_replacements": [
+    {
+      "from": "min",
+      "to": "admin",
+      "count": 238
+    },
+    {
+      "from": "yg",
+      "to": "yang",
+      "count": 96
+    },
+    {
+      "from": "ga",
+      "to": "tidak",
+      "count": 81
+    },
+    {
+      "from": "udah",
+      "to": "sudah",
+      "count": 67
+    },
+    {
+      "from": "gak",
+      "to": "tidak",
+      "count": 64
+    },
+    {
+      "from": "no",
+      "to": "nomor",
+      "count": 30
+    },
+    {
+      "from": "aja",
+      "to": "saja",
+      "count": 29
+    },
+    {
+      "from": "kalo",
+      "to": "kalau",
+      "count": 28
+    },
+    {
+      "from": "kok",
+      "to": "mengapa",
+      "count": 28
+    },
+    {
+      "from": "kenapa",
+      "to": "mengapa",
+      "count": 26
+    },
+    {
+      "from": "terimakasih",
+      "to": "terima kasih",
+      "count": 25
+    },
+    {
+      "from": "gimana",
+      "to": "bagaimana",
+      "count": 21
+    },
+    {
+      "from": "pake",
+      "to": "pakai",
+      "count": 19
+    },
+    {
+      "from": "sy",
+      "to": "saya",
+      "count": 19
+    },
+    {
+      "from": "kok",
+      "to": "kenapa",
+      "count": 18
+    },
+    {
+      "from": "cek",
+      "to": "periksa",
+      "count": 17
+    },
+    {
+      "from": "gue",
+      "to": "saya",
+      "count": 17
+    },
+    {
+      "from": "tgl",
+      "to": "tanggal",
+      "count": 15
+    },
+    {
+      "from": "tapi",
+      "to": "tetapi",
+      "count": 14
+    },
+    {
+      "from": "cepet",
+      "to": "cepat",
+      "count": 14
+    }
+  ]
+}
