@@ -14,25 +14,48 @@ Read that file before changing scope. It is written in Indonesian and is the gra
 
 ## Current state
 
-The repository is a stub. It contains only the brief above.
+`uv` project (Python 3.13) with an Unsloth QLoRA notebook — **no training run yet**.
 
-- No source code, notebooks, datasets, manifests, or dependency files exist yet.
-- No build, training, or test commands exist yet — **do not document or run commands
-  that have not been verified to exist in this repo**.
-- No `.git` directory yet; the brief requires a Git repository link, so git must be
-  initialized before the deliverable is submitted.
+- Dependencies installed in `.venv`: `unsloth 2026.12.9`, `torch 2.14.1+cu130`
+  (`torch.version.cuda == 13.0`, the highest Unsloth accepts), `transformers 5.18.0`,
+  `trl 1.19.0`, `datasets 4.8.5`, `bitsandbytes 0.51.0`, `matplotlib 3.11.2`.
+- `notebooks/finetune_qwen3_1.7b.ipynb` — baseline → LoRA → training → before/after → GGUF.
+- `docs/SETUP_LINUX.md` / `docs/SETUP_WINDOWS.md` — per-platform onboarding + how to continue.
+- `data/sample_dataset.jsonl` — 20-row **placeholder**; the custom-domain dataset is still open.
+- Base model `unsloth/Qwen3-1.7B-unsloth-bnb-4bit` is already in the Hugging Face cache.
+- `.git` exists but has no commits yet.
+
+### Verified commands
+
+```bash
+uv sync                # create .venv (Python 3.13) + install dependencies
+uv run jupyter lab     # run notebooks/finetune_qwen3_1.7b.ipynb
+llama-server --port 8080 -m outputs/gguf/.../model-Q4_K_M.gguf --jinja   # after export
+```
+
+### API facts verified against the installed versions (do not "fix" these)
+
+- TRL 1.19: `SFTConfig(max_length=...)` — `max_seq_length` does **not** exist;
+  `SFTTrainer(processing_class=tokenizer)` — `tokenizer=` does **not** exist.
+- Unsloth defaults `packing` to **True**; the notebook sets `packing=False` for small VRAM.
+- `import unsloth` **before** `trl`/`transformers` so Unsloth's patches apply first.
+- `get_chat_template(tokenizer, chat_template="qwen3-instruct")` exists and contains
+  **no** `<think>` block; EOS is `<|im_end|>`. Do not add `<think>` to dataset rows.
+- Unsloth rejects `torch.version.cuda` outside `11.8 / 12.1 / 12.4 / 12.6 / 12.8 / 13.0`;
+  cu130 wheels are fine even though the system CUDA toolkit is newer (13.5).
+- In a sandboxed shell `nvidia-smi` and `torch.cuda.is_available()` fail — environmental,
+  not a project bug.
 
 ## Open decisions
 
-These have not been chosen. Do not silently pick one; confirm with the user first.
-
-- **Case:** custom chatbot/agent · text-to-text domain task · text-to-image (diffusion LoRA).
-- **Model:** Llama 3/3.2 (1B/3B/8B), Mistral 7B, Phi-3 (3.8B), Gemma 2 (2B/9B), Qwen 2.5 (1.5B/7B),
-  or Stable Diffusion v1.5 / SDXL for the vision path.
-- **Fine-tuning stack:** Unsloth · Hugging Face AutoTrain · LLaMA-Factory
-  (LoRA/QLoRA; brief targets 8–16 GB VRAM).
-- **Local serving:** Ollama · LM Studio · CLI · simple API (Streamlit/Gradio UI expected).
+- **Case / dataset:** still unchosen. `data/sample_dataset.jsonl` is a placeholder
+  (ticket-triage classifier, 3-line structured output the base model won't produce by
+  default). Replacing it is a user decision — confirm before inventing a domain.
 - **Publication format:** PDF/Markdown README · PPTX · video tutorial · online blog.
+
+Decided (don't re-litigate without asking): base model `unsloth/Qwen3-1.7B-unsloth-bnb-4bit`,
+QLoRA 4-bit with LoRA r=16 / alpha=32, chat template `qwen3-instruct`, serving via
+`llama-server` / `llama-cli` with GGUF `q4_k_m`, sized for a 6 GB VRAM GPU.
 
 ## Non-negotiable deliverables
 
@@ -45,9 +68,9 @@ These have not been chosen. Do not silently pick one; confirm with the user firs
 
 ## Language convention
 
-Tutorial, report, and demo UI text are deliverables for an Indonesian course → write them in
-**Indonesian**. Keep code, identifiers, file paths, and technical terms in their original form.
-This file and internal working notes are in English.
+Write all project docs in **English** — `README.md`, `data/README.md`, and the notebook
+markdown cells. Keep code, identifiers, file paths, and technical terms in their original
+form. The brief itself is in Indonesian, but it does not require the tutorial to be.
 
 ## Team roles (4 members, from the brief)
 
@@ -73,6 +96,6 @@ reads the document, not the code:
 
 ## Repo hygiene
 
-Once training starts, keep datasets, checkpoints, and GGUF/quantized weights out of version
-control (add a `.gitignore` when the first code lands); commit the scripts, notebooks, the
-dataset-prep code, and the training logs the rubric asks to be attached.
+`.gitignore` already excludes `.venv/`, `outputs/`, `*.gguf`, `*.safetensors`, `checkpoints/`,
+and `unsloth_compiled_cache/`. Commit the notebook, dataset-prep code, the sample dataset
+schema, and the training logs the rubric asks to be attached — not checkpoints or weights.
