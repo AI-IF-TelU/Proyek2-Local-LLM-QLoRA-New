@@ -1,0 +1,24 @@
+# Ollama Modelfile for the fine-tuned Qwen3-1.7B slang -> formal Indonesian model.
+#
+# Paths in FROM are resolved relative to this Modelfile's directory (deploy/).
+# Export the GGUF first with `python3 scripts/convert_to_gguf.py`, then run:
+#
+#   ollama create qwen3-slang-baku -f deploy/Modelfile
+#   ollama run qwen3-slang-baku "Ubah kalimat berikut ke Bahasa Indonesia baku:
+#   gw setuju bgt sama pendapat lo"
+
+FROM ../outputs/gguf/qwen3-1.7b-slang-baku-Q4_K_M.gguf
+
+# ChatML template matching Unsloth's `qwen3-instruct` (no <think> block).
+TEMPLATE """{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+
+# Sampling parameters matching notebooks/finetune_qwen3_1.7b.ipynb.
+PARAMETER temperature 0.7
+PARAMETER top_p 0.8
+PARAMETER top_k 20
+PARAMETER num_ctx 1024
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"

@@ -1,0 +1,186 @@
+"""Launch llama-server with the exported GGUF model (built-in Web UI + API).
+
+Auto-discovers ``*.gguf`` under ``outputs/gguf/`` (preferring ``Q4_K_M`` over
+unquantized intermediates) unless ``--model`` is provided explicitly.
+
+Usage
+-----
+  python3 scripts/serve_local.py
+  python3 scripts/serve_local.py --port 8081 --model outputs/gguf/my-model.gguf
+  python3 scripts/serve_local.py --dry-run
+
+Only the Python standard library is needed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_GGUF_DIR = ROOT / "outputs" / "gguf"
+UNQUANTIZED_SUFFIXES = ("-f16.gguf", "-bf16.gguf", "-f32.gguf")
+
+
+def format_bytes(num_bytes: int) -> str:
+    value = float(num_bytes)
+    for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
+        if value < 1024 or unit == "TiB":
+            return f"{value:.2f} {unit}" if unit != "B" else f"{int(value)} B"
+        value /= 1024
+    return f"{num_bytes} B"
+
+
+def discover_gguf(gguf_dir: Path) -> Path:
+    if not gguf_dir.is_dir():
+        raise FileNotFoundError(
+            f"GGUF directory not found: {gguf_dir}\n"
+            "Run `python3 scripts/convert_to_gguf.py` first, or pass --model <path>."
+        )
+
+    all_files = sorted(gguf_dir.rglob("*.gguf"))
+    if not all_files:
+        raise FileNotFoundError(
+            f"No .gguf files found under {gguf_dir}.\n"
+            "Run `python3 scripts/convert_to_gguf.py` first, or pass --model <path>."
+        )
+
+    quantized = [p for p in all_files if not p.name.lower().endswith(UNQUANTIZED_SUFFIXES)]
+    pool = quantized or all_files
+    if len(pool) == 1:
+        return pool[0]
+
+    q4km = [p for p in pool if "q4_k_m" in p.name.lower()]
+    if len(q4km) == 1:
+        return q4km[0]
+
+    listing = "\n".join(f"  - {p}" for p in all_files)
+    raise FileNotFoundError(
+        f"Multiple .gguf files found under {gguf_dir}; pass --model explicitly:\n{listing}"
+    )
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Serve the exported GGUF model locally with llama-server."
+    )
+    parser.add_argument(
+        "--model",
+        type=Path,
+        default=None,
+        help=f"Path to a .gguf file (default: auto-discover inside {DEFAULT_GGUF_DIR.relative_to(ROOT)}).",
+    )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Host interface to bind (default: 127.0.0.1).",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8080,
+        help="Port to listen on (default: 8080).",
+    )
+    parser.add_argument(
+        "--ctx-size",
+        type=int,
+        default=1024,
+        help="Context window size matching MAX_SEQ_LENGTH (default: 1024).",
+    )
+    parser.add_argument(
+        "--gpu-layers",
+        default=None,
+        help="Optional value for llama-server --gpu-layers (e.g. 0 for CPU-only, 99/auto for GPU).",
+    )
+    parser.add_argument(
+        "--chat-template",
+        default=None,
+        help="Optional chat template override passed to llama-server (e.g. chatml).",
+    )
+    parser.add_argument(
+        "--no-jinja",
+        action="store_true",
+        help="Disable Jinja chat template processing (passes --no-jinja instead of --jinja).",
+    )
+    parser.add_argument(
+        "--server",
+        default=None,
+        help="Path to llama-server binary (default: lookup on PATH).",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the llama-server command without starting it.",
+    )
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+
+    try:
+        model_path = (
+            args.model.expanduser().resolve()
+            if args.model is not None
+            else discover_gguf(DEFAULT_GGUF_DIR)
+        )
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if not model_path.is_file() and not args.dry_run:
+        print(f"Error: GGUF file not found: {model_path}", file=sys.stderr)
+        return 1
+
+    server_bin = args.server or shutil.which("llama-server")
+    if not server_bin:
+        if args.dry_run:
+            server_bin = "llama-server"
+        else:
+            print(
+                "Error: `llama-server` not found on PATH.\n"
+                "Install llama.cpp first (macOS: `brew install llama.cpp`) or pass --server <path>.",
+                file=sys.stderr,
+            )
+            return 1
+
+    cmd = [
+        server_bin,
+        "--model",
+        str(model_path),
+        "--host",
+        args.host,
+        "--port",
+        str(args.port),
+        "--ctx-size",
+        str(args.ctx_size),
+        "--no-jinja" if args.no_jinja else "--jinja",
+    ]
+    if args.gpu_layers is not None:
+        cmd.extend(["--gpu-layers", str(args.gpu_layers)])
+    if args.chat_template is not None:
+        cmd.extend(["--chat-template", args.chat_template])
+
+    size_note = f" ({format_bytes(model_path.stat().st_size)})" if model_path.is_file() else ""
+    print(f"model    : {model_path}{size_note}")
+    print(f"web ui   : http://{args.host}:{args.port}")
+    print(f"api base : http://{args.host}:{args.port}/v1")
+    print(f"$ {shlex.join(cmd)}")
+
+    if args.dry_run:
+        return 0
+
+    try:
+        proc = subprocess.run(cmd, check=False)
+        return proc.returncode
+    except KeyboardInterrupt:
+        print("\nServer stopped.")
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
