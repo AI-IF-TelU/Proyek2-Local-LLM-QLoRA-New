@@ -27,6 +27,8 @@ then deploying locally (GGUF + `llama.cpp`).
 ├── docs/
 │   ├── SETUP_LINUX.md               # setup + workflow for Linux teammates
 │   └── SETUP_WINDOWS.md             # setup + workflow for Windows teammates
+├── logs/                            # AI chat logs, one folder per member
+│   └── moreno/ davu/ dafa/ ali/
 ├── notebooks/
 │   └── finetune_qwen3_1.7b.ipynb    # main notebook: train → evaluate → GGUF
 ├── src/finetunelocalllm/            # (from `uv init`, not used yet)
@@ -48,6 +50,21 @@ uv run jupyter lab    # open notebooks/finetune_qwen3_1.7b.ipynb
 ```
 
 The base model is downloaded to the Hugging Face cache automatically when the notebook runs.
+
+## Team & job desks
+
+| Member | Role (from the brief) | Owns |
+|---|---|---|
+| **Moreno** — Moreno Cello Rhythm (lead) | ML / Fine-Tuning Engineer | Repo scaffold and environment, QLoRA notebook, training runs, hyperparameters (LoRA rank/alpha), loss curve and training logs |
+| **Davu** — Adhyatma Chrysostomos Davu | Data Engineer & Prep Specialist | Choosing the custom-domain case, collecting and curating data, cleaning and de-duplicating, formatting to JSONL (`data/`), brief data analysis, replacing `data/sample_dataset.jsonl` |
+| **Dafa** — Maliki Kadafa Tsaqif | Deployment & Integration Specialist | GGUF `q4_k_m` export, local serving with `llama-server` / `llama-cli` (or Ollama / LM Studio), Streamlit/Gradio demo UI |
+| **Ali** — Mohamed Ali Ibrahim | Technical Writer & QA Engineer | Before/after output evaluation, functional testing, the step-by-step tutorial document with screenshots and error handling |
+
+Workflow: **Davu** delivers the dataset → **Moreno** trains on it → **Dafa** deploys the
+fine-tuned model → **Ali** tests the demo and writes the tutorial. Ali documents each
+step as it lands, not only at the end.
+
+Each member keeps their AI chat logs in [`logs/<name>/`](logs/README.md).
 
 ## Status
 
