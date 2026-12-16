@@ -1,0 +1,112 @@
+{
+  "created_at": "2026-12-16T18:39:17.356507+00:00",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "model": "qwen3-slang-baku",
+  "mode": "sample",
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "max_tokens": 256
+  },
+  "summary": {
+    "count": 6,
+    "think_leak_count": 0,
+    "empty_output_count": 0,
+    "latency_s_mean": 0.5203,
+    "latency_s_median": 0.3385,
+    "tokens_per_sec_mean": 38.79,
+    "tokens_per_sec_median": 44.73
+  },
+  "records": [
+    {
+      "index": 1,
+      "source": "held_out_sample",
+      "prompt": "Ubah kalimat berikut ke Bahasa Indonesia baku:\nhalo kenapa simpati akhir2 ini didaerah saya lemot sekalii",
+      "input": "halo kenapa simpati akhir2 ini didaerah saya lemot sekalii",
+      "output": "Halo. Kenapa simpati akhir-akhir ini di daerah saya lambat sekali?",
+      "reasoning_content": null,
+      "think_leaked": false,
+      "finish_reason": "stop",
+      "latency_s": 1.4631,
+      "completion_tokens": 23,
+      "tokens_per_sec": 15.72,
+      "response_model": "qwen3-slang-baku",
+      "notebook_after": "Halo. Kenapa simpati akhir-akhir ini di daerah saya lambat sekali?"
+    },
+    {
+      "index": 2,
+      "source": "held_out_sample",
+      "prompt": "Ubah kalimat berikut ke Bahasa Indonesia baku:\nngga berani, takut drivernya kena masalah",
+      "input": "ngga berani, takut drivernya kena masalah",
+      "output": "Tidak berani, takut drivernya kena masalah.",
+      "reasoning_content": null,
+      "think_leaked": false,
+      "finish_reason": "stop",
+      "latency_s": 0.3542,
+      "completion_tokens": 16,
+      "tokens_per_sec": 45.17,
+      "response_model": "qwen3-slang-baku",
+      "notebook_after": "Tidak berani, takut pengemudinya terkena masalah."
+    },
+    {
+      "index": 3,
+      "source": "held_out_sample",
+      "prompt": "Ubah kalimat berikut ke Bahasa Indonesia baku:\nkok malah tambah lemot jaringan saya",
+      "input": "kok malah tambah lemot jaringan saya",
+      "output": "Mengapa malah jaringan saya tambah lambat?",
+      "reasoning_content": null,
+      "think_leaked": false,
+      "finish_reason": "stop",
+      "latency_s": 0.3169,
+      "completion_tokens": 15,
+      "tokens_per_sec": 47.33,
+      "response_model": "qwen3-slang-baku",
+      "notebook_after": "Mengapa malah jaringan saya tambah lambat?"
+    },
+    {
+      "index": 4,
+      "source": "held_out_sample",
+      "prompt": "Ubah kalimat berikut ke Bahasa Indonesia baku:\nyg penting udh usaha, hasilnya serahin aja",
+      "input": "yg penting udh usaha, hasilnya serahin aja",
+      "output": "Yang penting sudah usaha, hasilnya serahkan saja.",
+      "reasoning_content": null,
+      "think_leaked": false,
+      "finish_reason": "stop",
+      "latency_s": 0.3035,
+      "completion_tokens": 14,
+      "tokens_per_sec": 46.13,
+      "response_model": "qwen3-slang-baku",
+      "notebook_after": "Yang penting sudah usaha. Hasilnya serahkan saja."
+    },
+    {
+      "index": 5,
+      "source": "held_out_sample",
+      "prompt": "Ubah kalimat berikut ke Bahasa Indonesia baku:\nkrn hujan deres, kelasnya jadi online",
+      "input": "krn hujan deres, kelasnya jadi online",
+      "output": "Karena hujan deras, kelasnya jadi online.",
+      "reasoning_content": null,
+      "think_leaked": false,
+      "finish_reason": "stop",
+      "latency_s": 0.3612,
+      "completion_tokens": 16,
+      "tokens_per_sec": 44.3,
+      "response_model": "qwen3-slang-baku",
+      "notebook_after": "Karena hujan deras, kelasnya jadi online."
+    },
+    {
+      "index": 6,
+      "source": "held_out_sample",
+      "prompt": "Ubah kalimat berikut ke Bahasa Indonesia baku:\ngw setuju bgt sama pendapat lo",
+      "input": "gw setuju bgt sama pendapat lo",
+      "output": "Saya sangat setuju dengan pendapat kamu.",
+      "reasoning_content": null,
+      "think_leaked": false,
+      "finish_reason": "stop",
+      "latency_s": 0.3227,
+      "completion_tokens": 11,
+      "tokens_per_sec": 34.09,
+      "response_model": "qwen3-slang-baku",
+      "notebook_after": "Saya sangat setuju dengan pendapatmu."
+    }
+  ]
+}

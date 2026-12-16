@@ -102,8 +102,15 @@ def call_chat_api(
     )
     start = time.perf_counter()
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
+        raw_text = resp.read().decode("utf-8", errors="replace")
     latency_s = time.perf_counter() - start
+    try:
+        body = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        preview = raw_text[:200] if raw_text else "<empty body>"
+        raise ValueError(
+            f"Non-JSON response from {url} (is another service listening on this port?): {preview}"
+        ) from exc
 
     choice = body["choices"][0]
     message = choice.get("message", {})
@@ -278,6 +285,9 @@ def main() -> int:
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:300]
             print(f"HTTP {exc.code} on prompt {idx}: {detail}", file=sys.stderr)
+            return 1
+        except ValueError as exc:
+            print(f"Error on prompt {idx}: {exc}", file=sys.stderr)
             return 1
         except (urllib.error.URLError, TimeoutError) as exc:
             print(

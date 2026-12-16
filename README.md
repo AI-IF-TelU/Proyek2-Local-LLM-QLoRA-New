@@ -26,14 +26,20 @@ then deploying locally (GGUF + `llama.cpp`).
 │   ├── raw/manual_pairs.tsv         # hand-curated slang pairs
 │   ├── analysis/                    # cleaning report, stats, figures
 │   └── README.md                    # sources, schema, cleaning steps
+├── deploy/
+│   └── Modelfile                    # Ollama config (ChatML, no <think>)
 ├── docs/
+│   ├── DEPLOYMENT.md                # GGUF conversion, macOS, Ollama & LM Studio guide
 │   ├── SETUP_LINUX.md               # setup + workflow for Linux teammates
 │   └── SETUP_WINDOWS.md             # setup + workflow for Windows teammates
 ├── logs/                            # AI chat logs, one folder per member
 │   └── moreno/ davu/ dafa/ ali/
 ├── scripts/
 │   ├── prepare_dataset.py           # build train/test.jsonl from STIF + manual pairs
-│   └── analyze_dataset.py           # data analysis → data/analysis/
+│   ├── analyze_dataset.py           # data analysis → data/analysis/
+│   ├── convert_to_gguf.py           # merged_16bit → Q4_K_M GGUF via llama.cpp
+│   ├── serve_local.py               # launch llama-server (Web UI + /v1 API)
+│   └── eval_deployment.py           # evaluate local /v1 server + check <think> leaks
 ├── results/                         # loss curve, training log, before/after outputs
 ├── notebooks/
 │   └── finetune_qwen3_1.7b.ipynb    # main notebook: train → evaluate → GGUF
@@ -47,6 +53,7 @@ Pick the one that matches your machine — both end with how to continue the pro
 
 - **Linux** → [`docs/SETUP_LINUX.md`](docs/SETUP_LINUX.md)
 - **Windows** → [`docs/SETUP_WINDOWS.md`](docs/SETUP_WINDOWS.md)
+- **Deployment (macOS / GGUF / Ollama / LM Studio)** → [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 
 ## Quickstart
 
@@ -78,6 +85,6 @@ Each member keeps their AI chat logs in [`logs/<name>/`](logs/README.md).
 - [x] QLoRA notebook + before/after evaluation + GGUF export
 - [x] Custom-domain dataset: Indonesian slang → formal Indonesian, 2,099 train / 364 test rows (`data/README.md`)
 - [x] Training run + loss curve: 3 epochs, loss 2.29 → 0.16, before/after in [`results/`](results/README.md)
-- [ ] GGUF export (failed on native Windows — see `results/README.md`)
-- [ ] Demo UI (Streamlit/Gradio)
+- [x] GGUF export: `Q4_K_M` (`1.03 GiB`), verified on `llama-server` & Ollama ([`results/deployment.md`](results/deployment.md))
+- [ ] Demo UI (Streamlit/Gradio — pending team confirmation; `llama-server` built-in Web UI already works)
 - [ ] Tutorial document + screenshots
