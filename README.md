@@ -34,6 +34,7 @@ then deploying locally (GGUF + `llama.cpp`).
 ├── scripts/
 │   ├── prepare_dataset.py           # build train/test.jsonl from STIF + manual pairs
 │   └── analyze_dataset.py           # data analysis → data/analysis/
+├── results/                         # loss curve, training log, before/after outputs
 ├── notebooks/
 │   └── finetune_qwen3_1.7b.ipynb    # main notebook: train → evaluate → GGUF
 ├── src/finetunelocalllm/            # (from `uv init`, not used yet)
@@ -76,6 +77,7 @@ Each member keeps their AI chat logs in [`logs/<name>/`](logs/README.md).
 - [x] Environment: uv + Python 3.13, unsloth 2026.12.9, torch 2.14.1+cu130, trl 1.19.0
 - [x] QLoRA notebook + before/after evaluation + GGUF export
 - [x] Custom-domain dataset: Indonesian slang → formal Indonesian, 2,099 train / 364 test rows (`data/README.md`)
-- [ ] Training run + loss curve
+- [x] Training run + loss curve: 3 epochs, loss 2.29 → 0.16, before/after in [`results/`](results/README.md)
+- [ ] GGUF export (failed on native Windows — see `results/README.md`)
 - [ ] Demo UI (Streamlit/Gradio)
 - [ ] Tutorial document + screenshots

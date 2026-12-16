@@ -112,4 +112,30 @@ Skrip dijalankan dua kali dan hash file keluarannya identik (deterministik, `SEE
 - Nama merek dari STIF tetap huruf kecil (`bni`, `jne`); sebagian target STIF masih memakai
   kata Inggris (`dear admin`, `follow up`).
 - 106 pasangan manual dibuat dengan bantuan AI → **perlu saya cek manual**.
-- Training belum dijalankan; itu langkah saya berikutnya (notebook sudah membaca `data/train.jsonl`).
+- Ekspor GGUF gagal di Windows (lihat bagian 6) → diteruskan ke Dafa (deployment).
+
+## 6. Setup environment dan training
+
+**Prompt:**
+
+> lanjut training aja, install uv dulu
+
+**Langkah AI dan masalah yang muncul:**
+
+| Masalah | Solusi |
+|---|---|
+| `uv` belum terpasang | `winget install --id astral-sh.uv -e` |
+| `uv sync` di Windows memasang torch CPU (`2.14.1+cpu None False`) | Driver NVIDIA 566.24 hanya mendukung CUDA ≤ 12.7, jadi build `cu126` dipasang ke `.venv` dari index PyTorch tanpa mengubah `uv.lock`; hasil: `2.14.1+cu126 12.6 True`. Dicatat di `docs/SETUP_WINDOWS.md` |
+| Run notebook pertama: semua sel `ModuleNotFoundError: No module named 'torch'` | Jupyter memakai Python sistem; dibuat kernel `finetune-venv` di dalam `.venv` lalu notebook dijalankan ulang |
+| xformers tidak cocok dengan torch cu126 | Unsloth otomatis memakai attention bawaan PyTorch; training tetap jalan |
+| Ekspor GGUF gagal (`Failed to install ShiningLight.OpenSSL.Dev via winget`) | Zip llama.cpp prebuilt gagal diekstrak (path terlalu panjang). Adapter LoRA dan model merged 16-bit sudah tersimpan; konversi GGUF diteruskan ke deployment |
+
+**Hasil training** (RTX 4050 Laptop 6 GB, 789 step, 25 menit, VRAM puncak 1,87 GB):
+loss turun dari 2,29 (10 step pertama) ke 0,16 (10 step terakhir). Sebelum fine-tuning,
+model dasar selalu membuka blok `<think>` berbahasa Inggris dan kehabisan token tanpa
+memberi jawaban; sesudahnya model langsung menjawab satu kalimat baku, misalnya
+*"gw setuju bgt sama pendapat lo"* → *"Saya sangat setuju dengan pendapatmu."*
+Detail di `results/README.md`.
+
+**Catatan:** loss turun bertingkat di tiap pergantian epoch → kemungkinan mulai menghafal.
+Evaluasi pada seluruh `data/test.jsonl` masih perlu dilakukan.
