@@ -21,7 +21,8 @@ Read that file before changing scope. It is written in Indonesian and is the gra
   `trl 1.19.0`, `datasets 4.8.5`, `bitsandbytes 0.51.0`, `matplotlib 3.11.2`.
 - `notebooks/finetune_qwen3_1.7b.ipynb` — baseline → LoRA → training → before/after → GGUF.
 - `docs/SETUP_LINUX.md` / `docs/SETUP_WINDOWS.md` — per-platform onboarding + how to continue.
-- `data/sample_dataset.jsonl` — 20-row **placeholder**; the custom-domain dataset is still open.
+- `data/train.jsonl` (2,099) / `data/test.jsonl` (364) — slang → formal Indonesian, built by
+  `scripts/prepare_dataset.py` from STIF-Indonesia (MIT) + `data/raw/manual_pairs.tsv`.
 - Base model `unsloth/Qwen3-1.7B-unsloth-bnb-4bit` is already in the Hugging Face cache.
 - `.git` exists but has no commits yet.
 
@@ -48,12 +49,10 @@ llama-server --port 8080 -m outputs/gguf/.../model-Q4_K_M.gguf --jinja   # after
 
 ## Open decisions
 
-- **Case / dataset:** still unchosen. `data/sample_dataset.jsonl` is a placeholder
-  (ticket-triage classifier, 3-line structured output the base model won't produce by
-  default). Replacing it is a user decision — confirm before inventing a domain.
 - **Publication format:** PDF/Markdown README · PPTX · video tutorial · online blog.
 
-Decided (don't re-litigate without asking): base model `unsloth/Qwen3-1.7B-unsloth-bnb-4bit`,
+Decided (don't re-litigate without asking): case **Indonesian slang → formal Indonesian**
+(dataset in `data/`, see `data/README.md`), base model `unsloth/Qwen3-1.7B-unsloth-bnb-4bit`,
 QLoRA 4-bit with LoRA r=16 / alpha=32, chat template `qwen3-instruct`, serving via
 `llama-server` / `llama-cli` with GGUF `q4_k_m`, sized for a 6 GB VRAM GPU.
 

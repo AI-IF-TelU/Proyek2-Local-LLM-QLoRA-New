@@ -72,12 +72,12 @@ attached, otherwise the before/after comparison is meaningless.
 
 ## 6. Continue the project
 
-The environment and notebook are ready; **the custom-domain dataset is still unchosen**.
+The environment, notebook and dataset are ready. Case: **Indonesian slang → formal Indonesian**
+(see `data/README.md`).
 
-1. Pick the case — a custom domain where the base model performs badly today (the rubric
-   grades a visible before/after difference).
-2. Build the dataset — schema in `data/README.md`; aim for ~300–1000 clean examples.
-   Replace `data/sample_dataset.jsonl` or change `DATA_PATH` in the notebook.
+1. Case: Indonesian slang → formal Indonesian (decided).
+2. Dataset: done — `data/train.jsonl` / `data/test.jsonl`; rebuild with
+   `python scripts/prepare_dataset.py` and `python scripts/analyze_dataset.py`.
 3. Run the notebook end to end.
 4. Check the artifacts: `outputs/loss_curve.png`, `outputs/before.json` vs `outputs/after.json`.
 5. Export GGUF (notebook section 9) and serve it locally (below).
@@ -97,7 +97,7 @@ Commit the notebook and dataset-prep code. `outputs/`, `*.gguf`, `*.safetensors`
 llama-server -m outputs/gguf/gguf_gguf/qwen3_finetune_Q4_K_M.gguf --jinja --port 8080
 
 # one-shot CLI
-llama-cli -m outputs/gguf/gguf_gguf/qwen3_finetune_Q4_K_M.gguf --jinja -p "I was charged twice..."
+llama-cli -m outputs/gguf/gguf_gguf/qwen3_finetune_Q4_K_M.gguf --jinja -p "Ubah kalimat berikut ke Bahasa Indonesia baku: gw setuju bgt sama pendapat lo"
 
 # measure speed for the report (do not quote estimates as measurements)
 llama-bench -m outputs/gguf/gguf_gguf/qwen3_finetune_Q4_K_M.gguf -p 512 -n 128

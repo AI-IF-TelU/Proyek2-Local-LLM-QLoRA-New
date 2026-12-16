@@ -96,12 +96,12 @@ These are already handled for you — listed so you know why they are there:
 
 ## 7. Continue the project
 
-The environment and notebook are ready; **the custom-domain dataset is still unchosen**.
+The environment, notebook and dataset are ready. Case: **Indonesian slang → formal Indonesian**
+(see `data/README.md`).
 
-1. Pick the case — a custom domain where the base model performs badly today (the rubric
-   grades a visible before/after difference).
-2. Build the dataset — schema in `data/README.md`; aim for ~300–1000 clean examples.
-   Replace `data/sample_dataset.jsonl` or change `DATA_PATH` in the notebook.
+1. Case: Indonesian slang → formal Indonesian (decided).
+2. Dataset: done — `data/train.jsonl` / `data/test.jsonl`; rebuild with
+   `python scripts/prepare_dataset.py` and `python scripts/analyze_dataset.py`.
 3. Run the notebook end to end.
 4. Check the artifacts: `outputs/loss_curve.png`, `outputs/before.json` vs `outputs/after.json`.
 5. Export GGUF (notebook section 9) and run it locally (below).

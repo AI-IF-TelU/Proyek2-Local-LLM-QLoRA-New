@@ -22,13 +22,18 @@ then deploying locally (GGUF + `llama.cpp`).
 ├── AGENTS.md                        # agent working guide
 ├── pyproject.toml / uv.lock         # dependencies (uv, Python 3.13)
 ├── data/
-│   ├── sample_dataset.jsonl         # PLACEHOLDER — replace with custom-domain data
-│   └── README.md                    # dataset schema
+│   ├── train.jsonl / test.jsonl     # slang → formal Indonesian (2,099 / 364 rows)
+│   ├── raw/manual_pairs.tsv         # hand-curated slang pairs
+│   ├── analysis/                    # cleaning report, stats, figures
+│   └── README.md                    # sources, schema, cleaning steps
 ├── docs/
 │   ├── SETUP_LINUX.md               # setup + workflow for Linux teammates
 │   └── SETUP_WINDOWS.md             # setup + workflow for Windows teammates
 ├── logs/                            # AI chat logs, one folder per member
 │   └── moreno/ davu/ dafa/ ali/
+├── scripts/
+│   ├── prepare_dataset.py           # build train/test.jsonl from STIF + manual pairs
+│   └── analyze_dataset.py           # data analysis → data/analysis/
 ├── notebooks/
 │   └── finetune_qwen3_1.7b.ipynb    # main notebook: train → evaluate → GGUF
 ├── src/finetunelocalllm/            # (from `uv init`, not used yet)
@@ -56,9 +61,9 @@ The base model is downloaded to the Hugging Face cache automatically when the no
 | Member | Role (from the brief) | Owns |
 |---|---|---|
 | **Moreno** — Moreno Cello Rhythm (lead) | ML / Fine-Tuning Engineer | Repo scaffold and environment, QLoRA notebook, training runs, hyperparameters (LoRA rank/alpha), loss curve and training logs |
-| **Davu** — Adhyatma Chrysostomos Davu | Data Engineer & Prep Specialist | Choosing the custom-domain case, collecting and curating data, cleaning and de-duplicating, formatting to JSONL (`data/`), brief data analysis, replacing `data/sample_dataset.jsonl` |
+| **Davu** — Adhyatma Chrysostomos Davu | Data Engineer & Prep Specialist | Choosing the custom-domain case, collecting and curating data, cleaning and de-duplicating, formatting to JSONL (`data/`), brief data analysis (`scripts/`, `data/`) |
 | **Dafa** — Maliki Kadafa Tsaqif | Deployment & Integration Specialist | GGUF `q4_k_m` export, local serving with `llama-server` / `llama-cli` (or Ollama / LM Studio), Streamlit/Gradio demo UI |
-| **Ali** — Mohamed Ali Ibrahim | Technical Writer & QA Engineer | Before/after output evaluation, functional testing, the step-by-step tutorial document with screenshots and error handling |
+| **Ali** — Mohamed Ali Ibrahim | Technical Writer & QA Engineer | Before/after output evaluation and functional testing; the final report and the step-by-step tutorial document with screenshots and error handling |
 
 Workflow: **Davu** delivers the dataset → **Moreno** trains on it → **Dafa** deploys the
 fine-tuned model → **Ali** tests the demo and writes the tutorial. Ali documents each
@@ -70,7 +75,7 @@ Each member keeps their AI chat logs in [`logs/<name>/`](logs/README.md).
 
 - [x] Environment: uv + Python 3.13, unsloth 2026.12.9, torch 2.14.1+cu130, trl 1.19.0
 - [x] QLoRA notebook + before/after evaluation + GGUF export
-- [ ] Custom-domain dataset ← **not chosen yet**
+- [x] Custom-domain dataset: Indonesian slang → formal Indonesian, 2,099 train / 364 test rows (`data/README.md`)
 - [ ] Training run + loss curve
 - [ ] Demo UI (Streamlit/Gradio)
 - [ ] Tutorial document + screenshots
