@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Model & training artifacts
+outputs/
+*.gguf
+*.safetensors
+checkpoints/
+unsloth_compiled_cache/
+.deepzora/
