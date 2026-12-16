@@ -16,3 +16,6 @@ outputs/
 checkpoints/
 unsloth_compiled_cache/
 .deepzora/
+
+# Downloaded source data (rebuilt by scripts/prepare_dataset.py)
+data/raw/stif/

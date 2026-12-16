@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "stif_commit": "4bb2d90f7d03a35f24a366ba08f35a51cb305bd0",
+  "train_rows": 2099,
+  "test_rows": 364,
+  "train_by_source": {
+    "manual": 96,
+    "stif": 2003
+  },
+  "test_by_source": {
+    "stif": 354,
+    "manual": 10
+  },
+  "steps": {
+    "manual_input": 106,
+    "stif_drop_placeholder_mismatch": 97,
+    "stif_input": 2499,
+    "train_drop_duplicate": 1,
+    "train_drop_unchanged_over_cap": 44
+  }
+}
