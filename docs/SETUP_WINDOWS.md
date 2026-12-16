@@ -61,6 +61,33 @@ If `torch.cuda.is_available()` is `False`, update the NVIDIA driver, then:
 uv sync --reinstall-package torch
 ```
 
+### If `uv sync` installs a CPU build (`2.14.1+cpu None False`)
+
+`uv.lock` takes torch from PyPI, and the PyPI wheels for Windows are CPU-only, so on Windows
+you may get `2.14.1+cpu`. Install a CUDA build into `.venv` from the PyTorch index instead.
+Pick the CUDA version your driver supports — `nvidia-smi` shows the driver version:
+
+| NVIDIA driver | Index |
+|---|---|
+| 580 or newer | `cu130` |
+| 560 – 579 | `cu126` |
+
+```powershell
+uv pip install --reinstall-package torch --reinstall-package torchvision `
+  "torch==2.14.1" "torchvision==0.29.2" `
+  --index-url https://download.pytorch.org/whl/cu126 `
+  --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match
+.venv\Scripts\python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+Expected: `2.14.1+cu126 12.6 True`. Verified on an RTX 4050 Laptop GPU (6 GB) with
+driver 566.24.
+
+**After this, do not use plain `uv run`** — it re-syncs `.venv` to `uv.lock` and puts the
+CPU build back. Use `uv run --no-sync ...` or call `.venv\Scripts\python` directly. Unsloth
+then prints `xformers does not load with torch 2.14.1+cu126, using PyTorch attention`;
+that is expected and training still works.
+
 ## 4. Get the base model (optional)
 
 The notebook downloads it automatically, but pre-downloading is useful on slow connections:
@@ -78,6 +105,8 @@ Cache location: `%USERPROFILE%\.cache\huggingface\hub\models--unsloth--Qwen3-1.7
 ```powershell
 uv run jupyter lab     # open notebooks/finetune_qwen3_1.7b.ipynb
 ```
+
+If you installed the CUDA build by hand (step 3), use `uv run --no-sync jupyter lab`.
 
 **Run the cells in order.** The baseline cell (`## 3. Baseline`) must run *before* LoRA is
 attached, otherwise the before/after comparison is meaningless.
@@ -133,6 +162,7 @@ Check the actual filename under `outputs\gguf\` first — it can differ.
 | `uv` not recognised after install | reopen the terminal (PATH is updated by the installer) |
 | CUDA out of memory | lower `MAX_SEQ_LENGTH` to 512, keep `per_device_train_batch_size = 1` |
 | `Unsloth cannot find any torch accelerator` | torch is a CPU build or the driver is missing — see step 3 |
+| `torch.__version__` shows `+cpu` again after `uv run` | `uv run` re-synced to the lock file — reinstall the CUDA build (step 3) and use `uv run --no-sync` |
 | Triton / compiler errors | use WSL2 (see the note at the top) |
 | dataloader crash during training | confirm `dataset_num_proc = 1` is still in `SFTConfig` |
 | loss stays 0 / all labels -100 | wrong `instruction_part` / `response_part` for `train_on_responses_only` |
