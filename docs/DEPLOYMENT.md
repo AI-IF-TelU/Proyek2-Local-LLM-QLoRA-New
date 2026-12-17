@@ -145,6 +145,52 @@ gw setuju bgt sama pendapat lo
 
 Expected behavior: a single formal Indonesian sentence, with **no** `<think>` block.
 
+### Apple Silicon (M4 / 24 GB) tuning
+
+Measured on the team's Apple M4 (24 GiB unified memory, macOS 27.3, llama.cpp build 7830,
+`Metal,BLAS`): `llama-bench` `pp512` **869.80 t/s**, `tg128` **69.97 t/s**; `llama-server`
+decode **73.97 mean / 74.11 median tok/s** on the 6 held-out prompts — see
+[`results/deployment.md`](../results/deployment.md). Decode is memory-bandwidth bound, so
+`tok/s ≈ achieved bandwidth (≈77 GB/s, ~64% of the M4's 120 GB/s) ÷ model size in GB`.
+
+Most defaults are already right on a Mac — change nothing:
+
+| Setting | Why the default is fine |
+|---|---|
+| Metal / GPU offload | Metal is on by default on macOS and a ~1 GB model is fully offloaded automatically; `--gpu-layers 99` is belt-and-braces |
+| Flash attention | `-fa auto` already resolves to enabled (the recorded server log reports "Flash Attention enabled") |
+| `--threads` | Defaults to the performance cores (`hw.perflevel0.physicalcpu` = 4 on a base M4). **Do not** pass `-t 10` — oversubscribing the efficiency cores is slower |
+| KV cache type | At `--ctx-size 1024` the f16 cache is ~112 MiB. Quantizing it (`-ctk q8_0 -ctv q8_0`) buys nothing measurable and costs a little quality — only consider it at ctx ≥ 8k |
+
+What is worth setting explicitly:
+
+- **Keep `Q4_K_M`.** Do not "upgrade" to `Q8_0` just because RAM is abundant: abundance removes
+  the capacity limit, not the bandwidth limit, so Q8_0 (~1.8 GB vs 1.10 GB) is roughly
+  **1.5–1.8× slower** at 1.7B with no measurable quality gain on this task. For more fidelity
+  use `Q6_K`.
+- **Sampling**: `--temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0`. Qwen3's non-thinking
+  recommendation differs from llama.cpp's own defaults (temp 0.80, top_p 0.95, top_k 40,
+  min_p 0.05); `scripts/serve_local.py` now passes the Qwen3 values by default.
+- **`--parallel 1`**: `--ctx-size` is shared across slots, so `-np 4` would shrink each slot to
+  256 tokens.
+- **Port**: on the Mac that produced the recorded results, `8080` was taken by Docker, so the
+  team used `--port 8081`.
+- **Reproducible demos**: `--seed 3407` (the training seed).
+
+Do **not** pass `--chat-template chatml` habitually. `--jinja` already makes llama.cpp use the
+chat template stored in the GGUF metadata — the `qwen3-instruct` template saved at export,
+which has no `<think>` block. `--chat-template X` *overrides* that and drops template features;
+it happens to give the right prompt for this model, but it is the easy way to silently lose the
+non-thinking behavior after a re-export. Verify instead:
+
+```bash
+curl -s http://127.0.0.1:8081/props | python3 -c "import json,sys; print(json.load(sys.stdin)['chat_template'])"
+```
+
+The printed template should contain **no** `<think>` and no `enable_thinking` branch. If it
+does, add `--reasoning-budget 0`, or copy `outputs/merged_16bit/chat_template.jinja` and pass
+`--chat-template-file`.
+
 ## 4. Alternative runtimes (Ollama & LM Studio)
 
 ### Ollama
@@ -218,7 +264,7 @@ Commit non-weight artifacts under `results/` (never commit `outputs/`, `*.gguf`,
 |---|---|
 | Unsloth `save_pretrained_gguf` fails on Windows (path too long / OpenSSL install fails) | Skip notebook GGUF export; take `outputs/merged_16bit/` and run `python3 scripts/convert_to_gguf.py` on macOS, Linux, or WSL2. |
 | `ModuleNotFoundError: No module named 'gguf'` | Create `.venv` with `python3 -m venv --system-site-packages .venv && .venv/bin/pip install gguf`, then re-run `python3 scripts/convert_to_gguf.py --check`. |
-| Model outputs `<think>...</think>` after GGUF export | Check that the runtime uses the ChatML template without thinking tags. With `llama-server`, try `--chat-template chatml`; verify `merged_16bit/tokenizer_config.json` kept the `qwen3-instruct` template. |
+| Model outputs `<think>...</think>` after GGUF export | Check which template the runtime actually loaded: `curl -s http://127.0.0.1:8081/props` should show ChatML with no `<think>` and no `enable_thinking` branch. `--jinja` alone already uses the template stored in the GGUF; only as a temporary override add `--chat-template chatml` or `--reasoning-budget 0`. Also verify `merged_16bit/tokenizer_config.json` kept the `qwen3-instruct` template. |
 | Output does not rewrite the sentence or replies conversationally | Include the instruction prefix (`Ubah kalimat berikut ke Bahasa Indonesia baku:\n`) before the slang sentence. |
 | `llama-server` not found | Install `llama.cpp` (macOS: `brew install llama.cpp`) or pass `--server /path/to/llama-server`. |
 | Port `8080` already in use | Run `python3 scripts/serve_local.py --port 8081` and pass `--base-url http://127.0.0.1:8081/v1` to `eval_deployment.py`. |

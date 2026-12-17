@@ -9,6 +9,11 @@ Usage
   python3 scripts/serve_local.py --port 8081 --model outputs/gguf/my-model.gguf
   python3 scripts/serve_local.py --dry-run
 
+Sampling defaults follow Qwen3's non-thinking recommendation (temp 0.7, top_p 0.8,
+top_k 20, min_p 0.0) instead of llama.cpp's own defaults (0.80 / 0.95 / 40 / 0.05).
+The ``--jinja`` flag alone is enough to use the chat template stored in the GGUF;
+avoid ``--chat-template`` unless you must override it.
+
 Only the Python standard library is needed.
 """
 
@@ -92,6 +97,42 @@ def parse_args() -> argparse.Namespace:
         help="Context window size matching MAX_SEQ_LENGTH (default: 1024).",
     )
     parser.add_argument(
+        "--parallel",
+        type=int,
+        default=1,
+        help="Number of server slots (default: 1). --ctx-size is shared across slots.",
+    )
+    parser.add_argument(
+        "--temp",
+        type=float,
+        default=0.7,
+        help="Request temperature default (Qwen3 non-thinking: 0.7; llama.cpp default 0.80).",
+    )
+    parser.add_argument(
+        "--top-p",
+        type=float,
+        default=0.8,
+        help="Request top-p default (Qwen3 non-thinking: 0.8; llama.cpp default 0.95).",
+    )
+    parser.add_argument(
+        "--top-k",
+        type=int,
+        default=20,
+        help="Request top-k default (Qwen3 non-thinking: 20; llama.cpp default 40).",
+    )
+    parser.add_argument(
+        "--min-p",
+        type=float,
+        default=0.0,
+        help="Request min-p default (Qwen3 non-thinking: 0.0; llama.cpp default 0.05).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=3407,
+        help="RNG seed for reproducible demos (default: 3407, the training seed).",
+    )
+    parser.add_argument(
         "--gpu-layers",
         default=None,
         help="Optional value for llama-server --gpu-layers (e.g. 0 for CPU-only, 99/auto for GPU).",
@@ -158,7 +199,19 @@ def main() -> int:
         str(args.port),
         "--ctx-size",
         str(args.ctx_size),
+        "--parallel",
+        str(args.parallel),
         "--no-jinja" if args.no_jinja else "--jinja",
+        "--temp",
+        str(args.temp),
+        "--top-p",
+        str(args.top_p),
+        "--top-k",
+        str(args.top_k),
+        "--min-p",
+        str(args.min_p),
+        "--seed",
+        str(args.seed),
     ]
     if args.gpu_layers is not None:
         cmd.extend(["--gpu-layers", str(args.gpu_layers)])
