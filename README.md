@@ -51,6 +51,7 @@ then deploying locally (GGUF + `llama.cpp`).
 
 Pick the one that matches your machine — both end with how to continue the project:
 
+- **Tutorial and QA documentation** → [`docs/TUTORIAL.md`](docs/TUTORIAL.md)
 - **Linux** → [`docs/SETUP_LINUX.md`](docs/SETUP_LINUX.md)
 - **Windows** → [`docs/SETUP_WINDOWS.md`](docs/SETUP_WINDOWS.md)
 - **Deployment (macOS / GGUF / Ollama / LM Studio)** → [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
@@ -87,4 +88,4 @@ Each member keeps their AI chat logs in [`logs/<name>/`](logs/README.md).
 - [x] Training run + loss curve: 3 epochs, loss 2.29 → 0.16, before/after in [`results/`](results/README.md)
 - [x] GGUF export: `Q4_K_M` (`1.03 GiB`), verified on `llama-server` & Ollama ([`results/deployment.md`](results/deployment.md))
 - [ ] Demo UI (Streamlit/Gradio — pending team confirmation; `llama-server` built-in Web UI already works)
-- [ ] Tutorial document + screenshots
+- [x] Tutorial document + screenshots — [tutorial and QA documentation](docs/TUTORIAL.md)
