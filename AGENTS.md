@@ -14,7 +14,8 @@ Read that file before changing scope. It is written in Indonesian and is the gra
 
 ## Current state
 
-`uv` project (Python 3.13) with an Unsloth QLoRA notebook — **no training run yet**.
+`uv` project (Python 3.13) with an Unsloth QLoRA notebook — the training run is already
+recorded in `results/`.
 
 - Dependencies installed in `.venv`: `unsloth 2026.12.9`, `torch 2.14.1+cu130`
   (`torch.version.cuda == 13.0`, the highest Unsloth accepts), `transformers 5.18.0`,
@@ -24,7 +25,11 @@ Read that file before changing scope. It is written in Indonesian and is the gra
 - `data/train.jsonl` (2,099) / `data/test.jsonl` (364) — slang → formal Indonesian, built by
   `scripts/prepare_dataset.py` from STIF-Indonesia (MIT) + `data/raw/manual_pairs.tsv`.
 - Base model `unsloth/Qwen3-1.7B-unsloth-bnb-4bit` is already in the Hugging Face cache.
-- `.git` exists but has no commits yet.
+- `docs/TUTORIAL.md` is the tutorial deliverable; `docs/DEPLOYMENT.md` covers GGUF serving.
+- `results/` holds the recorded evidence: `loss_curve.png`, `trainer_state.json`,
+  `before.json` / `after.json`, `gguf_eval.json`, `ollama_eval.json`, and screenshots.
+- Remote: `git@github.com:AI-IF-TelU/Proyek2-Local-LLM-QLoRA-New.git` (public). The history is
+  iterative — one commit per workflow step — so read `git log` before reshaping it.
 
 ### Verified commands
 

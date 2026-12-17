@@ -147,6 +147,19 @@ reported approximately 17.4 million trainable parameters, or 1% of the model.
 This supports the small-GPU goal. Rank 16 and alpha 32 are the team's selected
 configuration; no rank/alpha ablation is recorded, so they are not claimed optimal.
 
+### Why Qwen3-1.7B and not a model from the brief's list
+
+The brief's §3.2 is titled *Pilihan Model yang Direkomendasikan* — recommended models, not a
+requirement. §1 scopes the project as fine-tuning a "Local Large Language Model (LLM) atau
+model Generative AI lainnya", and the 100-point rubric in §4 has no criterion on model family
+or size. The list itself is written for 8–16 GB VRAM, while the team's training GPU is a
+6 GB RTX 4050 Laptop.
+
+Qwen3-1.7B was chosen because it is dense and text-only (a plain QLoRA target), Apache-2.0,
+shipped by Unsloth as its own 4-bit quant, and small enough that the whole run fits the 6 GB
+budget — the recorded run below peaked at 1.87 GB VRAM. A 7–8B model from the same list would
+not have fit that budget.
+
 ### Recorded training result
 
 The team's 16 December run completed 789 steps in approximately 25.1 minutes,
